@@ -1,0 +1,431 @@
+{
+  "info": {
+    "name": "Doctor Adda - Ambulance Backend API",
+    "description": "Complete REST API collection for Customer App, Single Owner App, Fleet/Hospital Owner App, Driver App, and Admin Panel.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "ambulanceId", "value": "" },
+    { "key": "driverId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & OTP",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"phone\": \"+919811111111\",\n  \"email\": \"rahul@example.com\",\n  \"password\": \"Pass@123\",\n  \"role\": \"customer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Single Owner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vikram Singh\",\n  \"phone\": \"+919822222222\",\n  \"email\": \"vikram@example.com\",\n  \"password\": \"Pass@123\",\n  \"role\": \"single_owner\",\n  \"ambulanceType\": \"ALS\",\n  \"vehicleRegistrationNumber\": \"DL01AB1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Fleet / Hospital Owner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"City Care Hospital\",\n  \"phone\": \"+919833333333\",\n  \"email\": \"fleet@citycare.com\",\n  \"password\": \"Pass@123\",\n  \"role\": \"fleet_owner\",\n  \"businessName\": \"City Care Emergency Fleet\",\n  \"registrationNumber\": \"HOSP-DL-9001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"+919811111111\",\n  \"password\": \"Pass@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Send Auth OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/otp/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919811111111\",\n  \"purpose\": \"auth_login\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login with OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login-otp",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919811111111\",\n  \"otp\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customer APIs",
+      "item": [
+        {
+          "name": "Get Customer Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/customers/profile"
+          }
+        },
+        {
+          "name": "Add Emergency Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/customers/emergency-contacts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anita Sharma\",\n  \"phone\": \"+919800000001\",\n  \"relation\": \"Spouse\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Customer Booking History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/customers/bookings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Owner, Fleet & Hospital APIs",
+      "item": [
+        {
+          "name": "Update Owner Bank Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/owners/bank-details",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountHolderName\": \"Vikram Singh\",\n  \"accountNumber\": \"123456789012\",\n  \"ifscCode\": \"HDFC0001234\",\n  \"bankName\": \"HDFC Bank\",\n  \"upiId\": \"vikram@hdfcbank\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Hospital (Fleet Owner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/hospitals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"City Care Trauma Center\",\n  \"registrationNumber\": \"REG-CC-2025\",\n  \"hospitalType\": \"trauma_center\",\n  \"phone\": \"+911122334455\",\n  \"address\": {\n    \"line1\": \"Sector 18\",\n    \"city\": \"Noida\",\n    \"state\": \"UP\",\n    \"pincode\": \"201301\"\n  },\n  \"lat\": 28.5706,\n  \"lng\": 77.3272,\n  \"emergencyBeds\": 25\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Ambulance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/ambulances",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"UP16XY7788\",\n  \"ambulanceType\": \"ICU\",\n  \"vehicleMake\": \"Force\",\n  \"vehicleModel\": \"Traveller\",\n  \"vehicleYear\": 2024,\n  \"equipmentList\": [\"Ventilator\", \"Defibrillator\", \"Oxygen\"],\n  \"lat\": 28.6139,\n  \"lng\": 77.2090\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Fleet Driver",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/fleet/drivers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ramesh Kumar\",\n  \"phone\": \"+919844444444\",\n  \"password\": \"Pass@123\",\n  \"licenseNumber\": \"DL0420200012345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Driver to Ambulance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/fleet/assign-driver",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverId\": \"{{driverId}}\",\n  \"ambulanceId\": \"{{ambulanceId}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Driver, Booking, Tracking & OTP",
+      "item": [
+        {
+          "name": "Search Nearby Ambulances",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/ambulances/nearby?lat=28.6139&lng=77.2090&destLat=28.5672&destLng=77.2100&ambulanceType=ICU&radiusKm=20"
+          }
+        },
+        {
+          "name": "Estimate Fare",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/bookings/estimate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickup\": { \"lat\": 28.6139, \"lng\": 77.2090 },\n  \"destination\": { \"lat\": 28.5672, \"lng\": 77.2100 },\n  \"ambulanceType\": \"ICU\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ambulanceType\": \"ICU\",\n  \"assignmentMode\": \"auto\",\n  \"paymentMethod\": \"online\",\n  \"pickup\": {\n    \"address\": \"Connaught Place, New Delhi\",\n    \"lat\": 28.6315,\n    \"lng\": 77.2167\n  },\n  \"destination\": {\n    \"address\": \"AIIMS Hospital, New Delhi\",\n    \"lat\": 28.5672,\n    \"lng\": 77.2100\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Driver Toggle Online",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/drivers/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isOnline\": true,\n  \"lat\": 28.6250,\n  \"lng\": 77.2120\n}"
+            }
+          }
+        },
+        {
+          "name": "Accept Booking (Driver)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/accept"
+          }
+        },
+        {
+          "name": "Update Booking Status (Arriving/Arrived/Trip Started/Completed)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Arrived\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Pickup OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/otp/booking/verify-pickup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"otp\": \"123456\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Driver Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/locations/driver",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 28.6200,\n  \"lng\": 77.2110,\n  \"heading\": 180,\n  \"bookingId\": \"{{bookingId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Live Location & ETA",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/locations/booking/{{bookingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Payments & Dashboards",
+      "item": [
+        {
+          "name": "Initiate Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/payments/initiate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"method\": \"online\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Owner Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboards/owner"
+          }
+        },
+        {
+          "name": "Fleet Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboards/fleet"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin Panel APIs",
+      "item": [
+        {
+          "name": "Verify Owner",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/owners/{{ownerId}}/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"remarks\": \"Documents verified\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Ambulance",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/ambulances/{{ambulanceId}}/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"remarks\": \"RC, insurance and permit approved\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Driver",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/drivers/{{driverId}}/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"remarks\": \"DL verified\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Platform Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/reports"
+          }
+        }
+      ]
+    }
+  ]
+}
